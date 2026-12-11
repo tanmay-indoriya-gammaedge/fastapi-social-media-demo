@@ -28,6 +28,12 @@ class Post(PostBase):
     class Config:
         from_attributes = True   # orm_mode --->> from_attributes
 
+class PostOut(BaseModel):
+    Post: Post
+    votes: int
+
+    class Config:
+        orm_mode = True
 
 class UserCreate(BaseModel):
     email: EmailStr
