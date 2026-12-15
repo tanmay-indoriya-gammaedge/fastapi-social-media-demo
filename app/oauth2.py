@@ -6,23 +6,16 @@ from sqlalchemy.orm import Session
 from . import schemas, models
 from .database import get_db
 from .config import settings
-from dotenv import load_dotenv
 import os
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='login')
 
-load_dotenv()
-
-SECRET_KEY=settings.secret_key
-ALGORITHM=settings.algorithm
-ACCESS_TOKEN_EXPIRE_MINUTES=settings.access_token_expire_minutes
-
 def create_access_token(data: dict):
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
     to_encode.update({"exp":expire})
 
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
     return encoded_jwt
 
@@ -30,7 +23,7 @@ def create_access_token(data: dict):
 def verify_access_token(token: str, credentials_exception):
 
     try:
-        payload = jwt.decode(token, os.getenv("SECRET_KEY"), algorithms=[ALGORITHM])
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
 
         id = payload.get("user_id")
         if not id:
